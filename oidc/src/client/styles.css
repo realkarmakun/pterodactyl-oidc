@@ -1,0 +1,10 @@
+@import 'tailwindcss/theme.css' layer(theme) prefix(oidc);
+@import 'tailwindcss/utilities.css' layer(utilities) prefix(oidc);
+@import '@pterodactyl/sdk/theme.css';
+@source './**/*.{ts,tsx}';
+.oidc-box { display: grid; gap: .75rem; max-width: 52rem; }
+.oidc-box form, .oidc-box label { display: grid; gap: .5rem; }
+.oidc-box form { gap: 1rem; }
+.oidc-box button, .oidc-box select, .oidc-box input { border: 1px solid currentColor; border-radius: .3rem; padding: .4rem .65rem; }
+.oidc-box button { justify-self: start; cursor: pointer; }
+.oidc-box select[multiple] { min-height: 10rem; }

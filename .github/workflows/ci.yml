@@ -1,0 +1,75 @@
+name: Test, build and release
+
+on:
+  pull_request:
+  push:
+    branches: ['**']
+    tags: ['v*']
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/checkout@v4
+        with:
+          repository: pterodactyl/panel
+          ref: 21303c33a5202a54a65ca01fdd13bbae56174805
+          path: .build/panel
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+          cache-dependency-path: oidc/package-lock.json
+      - name: Check release tag against extension manifest
+        if: github.ref_type == 'tag'
+        run: |
+          expected="v$(node -p "require('./oidc/extension.json').version")"
+          if [[ "$GITHUB_REF_NAME" != "$expected" ]]; then
+            echo "::error::Release tag must match the extension manifest ($expected)"
+            exit 1
+          fi
+      - name: Test and package extension
+        env:
+          CONTAINER_ENGINE: docker
+        run: sh oidc/scripts/package.sh
+      - uses: actions/upload-artifact@v4
+        with:
+          name: oidc-extension
+          path: |
+            release/*.pteroext
+            release/*.pteroext.sha256
+          if-no-files-found: error
+
+  release:
+    if: github.event_name == 'push' && github.ref_type == 'tag' && github.event.deleted == false
+    needs: build
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          name: oidc-extension
+          path: release
+      - name: Verify release assets
+        working-directory: release
+        run: sha256sum --check --strict "oidc-${GITHUB_REF_NAME#v}.pteroext.sha256"
+      - name: Publish GitHub release
+        uses: softprops/action-gh-release@v2
+        with:
+          body: |
+            The OpenID Connect extension is licensed under LGPL-3.0-only.
+            [Download the matching source and build scripts](${{ github.server_url }}/${{ github.repository }}/archive/refs/tags/${{ github.ref_name }}.zip).
+          generate_release_notes: true
+          prerelease: ${{ contains(github.ref_name, '-') }}
+          fail_on_unmatched_files: true
+          files: |
+            release/*.pteroext
+            release/*.pteroext.sha256

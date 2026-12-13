@@ -1,0 +1,36 @@
+{
+    "$schema": "./node_modules/@pterodactyl/sdk/manifest.schema.json",
+    "id": "oidc",
+    "name": "OpenID Connect",
+    "version": "1.0.0",
+    "requires": {
+        "panel": "2.0.0",
+        "sdk": ">=2.0.0 <3.0",
+        "php": "^8.3"
+    },
+    "provider": "Oidc\\OidcProvider",
+    "ui": {
+        "entry": "dist/client.js",
+        "mode": "native",
+        "prefix": "oidc",
+        "screens": [
+            {
+                "id": "account",
+                "area": "account",
+                "path": "oidc",
+                "nav": {
+                    "label": "OpenID Connect"
+                }
+            },
+            {
+                "id": "groups",
+                "area": "admin",
+                "path": "oidc",
+                "nav": {
+                    "label": "OIDC groups"
+                }
+            }
+        ]
+    },
+    "description": "OpenID Connect sign-in and group-managed Panel permissions"
+}
